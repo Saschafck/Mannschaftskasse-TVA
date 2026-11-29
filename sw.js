@@ -1,4 +1,4 @@
-const C='kasse-d8d3bff33b';const F=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='kasse-9988b560af';const F=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('kasse-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 // Nur die App-Dateien: immer frisch vom Server (am Browser-Cache vorbei), ohne Netz die gespeicherte Fassung. Datenbank-Anfragen laufen nie über den Cache.
