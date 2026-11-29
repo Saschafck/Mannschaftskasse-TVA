@@ -334,6 +334,15 @@ body.ohneNav #sidebar{display:none!important}body.ohneNav header,body.ohneNav ma
 .aw .n{font-weight:800;font-size:15.5px;margin:3px 0 2px;line-height:1.25}
 .aw .u{font-size:12.5px;color:var(--grau)}
 .aw.gelb{border-top-color:#e8a400}.aw.blau{border-top-color:#3b82f6}.aw.lila{border-top-color:#8b5cf6}.aw.orange{border-top-color:#d9670b}.aw.gruen{border-top-color:var(--gruen)}
+.offenliste{margin-top:12px;padding:4px 0 0;overflow:hidden}
+.offenliste .ol{display:flex;align-items:center;gap:12px;padding:10px 16px;cursor:pointer;border-bottom:1px solid var(--linie)}
+.offenliste .ol .m{flex:1;min-width:0}
+.offenliste .ol .n{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.offenliste .ol .t{font-size:12.5px;color:var(--grau);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.offenliste .ol i{display:block;height:4px;border-radius:2px;background:var(--rot);opacity:.8;margin-top:6px;min-width:4px}
+.offenliste .ol .b{font-weight:800;color:var(--rot-t);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ol-mehr{display:block;width:100%;border:0;background:none;color:var(--rot-t);font:inherit;font-weight:700;font-size:14px;padding:12px 16px;text-align:left;cursor:pointer}
+@media(hover:hover){.offenliste .ol:hover,.ol-mehr:hover{background:var(--bg)}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex,nofollow">
 </head>
@@ -684,7 +693,10 @@ function startSeite(){
    </div>
    ${s.kisten||s.klaeren?`<div class="chipzeile" style="margin-top:12px">${s.kisten?`<span class="tag gelb" style="cursor:pointer" data-act="strafenStatus" data-v="kisten">🍺 ${s.kisten} Kiste${s.kisten>1?'n':''} offen ›</span>`:''}${s.klaeren?`<span class="tag orange" style="cursor:pointer" data-act="strafenStatus" data-v="klaeren">${s.klaeren}× Betrag klären ›</span>`:''}</div>`:''}
   </div>
-  ${schuldner.length?`<div class="scroll-x" style="margin-top:12px">${schuldner.slice(0,12).map(x=>`<button class="schuldner" data-geh="spieler" data-sub="profil" data-p="${x.p.id}">${avatar(x.p,58,true)}<span class="n">${esc(x.p.name.split(' ')[0])}</span><span class="b">${x.w.gesamtOffen?eur0(x.w.gesamtOffen):x.w.klaeren?'klären':'🍺 '+x.w.kistenOffen}</span></button>`).join('')}</div>`:''}
+  ${schuldner.length?(()=>{const max=Math.max(...schuldner.map(x=>x.w.gesamtOffen),1);
+    const teile=w=>[w.strafenOffen?'⚖️ '+eur0(w.strafenOffen):'',w.beitragOffen?'👥 '+eur0(w.beitragOffen):'',w.geschenkeOffen?'🎁 '+eur0(w.geschenkeOffen):'',w.kistenOffen?'🍺 '+w.kistenOffen+' Kiste'+(w.kistenOffen>1?'n':''):'',w.klaeren?'❓ klären':''].filter(Boolean).join(' · ');
+    return`<div class="karte offenliste">${schuldner.slice(0,5).map(x=>`<div class="ol" data-geh="spieler" data-sub="profil" data-p="${x.p.id}">${avatar(x.p,36)}<div class="m"><div class="n">${esc(x.p.name)}</div><div class="t">${teile(x.w)}</div><i style="width:${x.w.gesamtOffen/max*100}%"></i></div><div class="b">${x.w.gesamtOffen?eur(x.w.gesamtOffen):'–'}</div></div>`).join('')}
+    <button class="ol-mehr" data-act="spFilter" data-v="offen">${schuldner.length>5?'Alle '+schuldner.length+' Spieler im Einsammeln':'Zum Einsammeln'} ›</button></div>`})():''}
   </div><div>
   <h2>🏆 Sünder des Monats<span class="sp"></span><span class="hinweis">${monatName(suMon)}</span></h2>
   <div class="karte">${su.length?podium(su.slice(0,3)):'<div class="leer">Keine Strafen in diesem Monat 😇</div>'}</div>
