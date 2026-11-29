@@ -353,6 +353,35 @@ body.ohneNav #sidebar{display:none!important}body.ohneNav header,body.ohneNav ma
 @media(min-width:800px){.fakten{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .fk{background:var(--karte);border-radius:16px;padding:12px 14px;box-shadow:var(--schatten);min-width:0}
 .fk span{font-size:22px;display:block}.fk b{display:block;font-size:17px;margin-top:4px}.fk small{color:var(--grau);font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.es-kopf{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.es-sum .es-z{display:flex;justify-content:space-between;gap:12px}
+.es-gross{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;margin:2px 0}.es-gross.rot{color:var(--rot-t)}
+.es-bar{height:8px;border-radius:4px;background:var(--linie);overflow:hidden;margin-top:12px}.es-bar i{display:block;height:100%;background:var(--gruen);border-radius:4px}
+.es-heute{margin-top:10px}.es-heute summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--gruen);padding:4px 0}
+.es-hz{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--linie);font-size:14px}.es-hz span{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.es-hz small{color:var(--grau)}.es-hz b{font-variant-numeric:tabular-nums}
+.es-sitz{margin-top:12px;display:flex;gap:12px;align-items:center;border-left:5px solid var(--gruen)}
+.es-typen{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0 12px}
+.es-typ{border:2px solid transparent;background:var(--karte);border-radius:14px;padding:10px 6px;cursor:pointer;box-shadow:var(--schatten);color:var(--text);text-align:center;min-width:0;font:inherit}
+.es-typ span{font-size:20px;display:block}.es-typ b{display:block;font-size:15px;margin-top:2px;white-space:nowrap;font-variant-numeric:tabular-nums}.es-typ small{display:block;color:var(--grau);font-size:12px}
+.es-typ.on{border-color:var(--rot);background:var(--rot-hell,rgba(220,51,46,.08))}
+@media(max-width:600px){.es-typen{grid-template-columns:repeat(5,minmax(64px,1fr));overflow-x:auto}.es-typ b{font-size:13px}}
+.es-werkz{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.es-za{display:flex;align-items:center;gap:10px;margin:10px 0 12px;flex-wrap:wrap}.es-za>span{font-size:13px;color:var(--grau);font-weight:600}
+.es-liste{overflow:hidden}
+.es-sp{border-bottom:1px solid var(--linie)}.es-sp:last-child{border-bottom:0}.es-sp.auf{background:var(--bg)}
+.es-zeile{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.es-m{flex:1;min-width:0}.es-n{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.es-ts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.es-t{font-size:12px;background:var(--bg);border:1px solid var(--linie);border-radius:10px;padding:2px 8px;white-space:nowrap;color:var(--text)}.es-t.or{color:#c2620a;border-color:#f3c79a}
+.es-sp.auf .es-t{background:var(--karte)}
+.es-b{text-align:right;font-weight:800;font-size:18px;color:var(--rot-t);font-variant-numeric:tabular-nums;white-space:nowrap}.es-b small{display:block;font-size:11.5px;font-weight:500;color:var(--grau)}
+.es-ok{width:44px;height:44px;border-radius:50%;border:0;background:var(--gruen);color:#fff;font-size:20px;font-weight:800;cursor:pointer;flex:none}
+.es-det{padding:0 14px 12px}
+.es-gk{display:flex;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--grau);padding:10px 2px 4px}
+.es-po>div:nth-child(2){overflow-wrap:anywhere}
+.es-po{display:flex;align-items:center;gap:12px;background:var(--karte);padding:10px 12px;border-radius:12px;margin-bottom:6px}
+.es-po .emo{background:var(--bg)}
+.es-akt{display:flex;gap:8px;padding-top:8px;flex-wrap:wrap;align-items:center}
+@media(hover:hover){.es-zeile:hover{background:var(--bg)}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex,nofollow">
 </head>
@@ -793,31 +822,49 @@ function erfassenBuchen(){
 
 /* ===== Spieler / Einsammeln ===== */
 const ES_TYP={alle:null,strafen:'Strafe',beitraege:'Beitrag',geschenke:'Geschenk',kisten:'Kiste'};
+function heuteListe(){const h=heute(),m={};
+  const add=(sp,b,za,txt)=>{const e=m[sp]??={b:0,za:new Set(),t:[]};e.b+=b;e.za.add(za);e.t.push(txt)};
+  D.strafen.forEach(x=>{if(x.bezahlt&&x.bezahltAm===h){const b=strafeBetrag(x)??0;if(b>0)add(x.spieler,b,zaVon(x),katName(x.vergehen))}});
+  D.beitraege.forEach(x=>{if(x.datum===h&&num(x.betrag)>0)add(x.spieler,num(x.betrag),zaVon(x),'Beitrag')});
+  D.geschenkZahlungen.forEach(x=>{if(x.datum===h&&num(x.betrag)>0)add(x.spieler,num(x.betrag),zaVon(x),'Geschenk')});
+  return Object.entries(m).map(([id,e])=>({p:byId('spieler',id),b:rund(e.b),za:[...e.za],n:e.t.length})).filter(x=>x.p).sort((a,b)=>b.b-a.b)}
 function einsammelnSeite(){
   const typ=ES_TYP[esFilter];
   let l=schuldnerListe().map(x=>{const po=offenePosten(x.p).filter(o=>!typ||o.typ===typ);return{...x,po,sum:rund(po.reduce((t,o)=>t+(o.betrag||0),0))}}).filter(x=>x.po.length);
   if(esSort==='name')l.sort((a,b)=>a.p.name.localeCompare(b.p.name));else l.sort((a,b)=>b.sum-a.sum||b.po.length-a.po.length);
+  const anz=l.length;
   if(spSuche){const q=spSuche.toLowerCase();l=l.filter(x=>x.p.name.toLowerCase().includes(q))}
-  const s=summen(),hz=heuteEingesammelt(),offenSum=rund(l.reduce((t,x)=>t+x.sum,0));
-  const filt=[['alle','Alle'],['strafen','⚖️ Strafen'],['beitraege','👥 Beiträge'],['geschenke','🎁 Geschenke'],['kisten','🍺 Kisten']];
-  return`<h1>Einsammeln</h1>
-  <div class="gitter2"><div class="kachel rot"><div class="l">Noch offen${typ?' ('+filt.find(f=>f[0]===esFilter)[1]+')':''}</div><div class="w">${eur(typ?offenSum:s.gesamt)}</div><div class="l">${l.length} Spieler</div></div>
-   <div class="kachel" style="background:var(--gruen-hell)"><div class="l">Heute eingesammelt</div><div class="w" style="color:var(--gruen)">${eur(hz)}</div><div class="l">${dat(heute())}</div></div></div>
-  ${(()=>{const u=unverbucht();if(!u.length)return'';const sum=rund(u.reduce((t,x)=>t+x.b,0));return`<div class="karte pad" style="margin-top:12px;display:flex;gap:12px;align-items:center;border-left:5px solid var(--gruen)"><div style="flex:1;min-width:0"><b>${eur(sum)} noch nicht in der Kasse</b><div class="hinweis">${u.length} Zahlungen · ${ZAHLARTEN.map(z=>{const b=rund(u.filter(x=>x.za===z).reduce((t,x)=>t+x.b,0));return b?ZA_EMO[z]+' '+eur(b):''}).filter(Boolean).join(' · ')}</div></div><button class="btn gruen" data-act="sitzung">Sitzung abschließen</button></div>`})()}
-  <div style="display:flex;align-items:center;gap:10px;margin-top:12px"><span class="hinweis">✓ bucht als:</span><div class="seg">${ZAHLARTEN.map(z=>`<button class="${esZahlart===z?'on':''}" data-act="esZahlart" data-v="${z}">${ZA_EMO[z]} ${z}</button>`).join('')}</div></div>
-  <div class="chipzeile" style="margin:14px 0 10px">${filt.map(([k,t])=>`<button class="chip" style="${esFilter===k?'background:var(--rot);color:#fff;border-color:var(--rot)':''}" data-act="esFilter" data-v="${k}">${t}</button>`).join('')}</div>
-  <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><div class="seg"><button class="${esSort==='betrag'?'on':''}" data-act="esSort" data-v="betrag">Höchster Betrag</button><button class="${esSort==='name'?'on':''}" data-act="esSort" data-v="name">A–Z</button></div><span class="sp"></span><button class="link" data-act="spFilter" data-v="alle">Alle Spieler ›</button></div>
-  <input class="suche" data-such="sp" placeholder="🔍 Spieler suchen" value="${esc(spSuche)}">
-  <div class="karte">${l.map((x,i)=>{const auf=offenAuf.has(x.p.id);const zahlbar=x.po.filter(o=>!o.klaeren);
-    return`<div style="border-bottom:1px solid var(--linie)">
-    <div class="posten" data-act="esAuf" data-id="${x.p.id}" style="border:0">${esSort==='betrag'?`<span style="width:22px;color:var(--grau);font-weight:800;font-size:13px">${i+1}</span>`:''}${avatar(x.p,46,true)}
-     <div style="flex:1;min-width:0"><div class="t1" style="font-weight:700">${esc(x.p.name)}</div><div class="hinweis">${x.po.length} Posten${x.po.some(o=>o.kiste)?' · 🍺 Kiste':''}${x.po.some(o=>o.klaeren)?' · klären':''} · ${auf?'zuklappen ▲':'Details ▼'}</div></div>
-     <div class="betrag rot" style="font-size:18px">${x.sum?eur(x.sum):x.po.some(o=>o.kiste)?'🍺':'–'}</div></div>
-    ${auf?`<div style="background:var(--bg);padding:4px 0">${x.po.map(o=>`<div class="posten" style="border-color:var(--linie)"><div class="emo" style="background:var(--karte)">${o.e}</div><div style="flex:1;min-width:0"><div style="font-weight:600">${esc(o.text)}</div><div class="hinweis">${o.typ}${o.datum?' · '+dat(o.datum):''}${o.kom?' · '+esc(o.kom):''}</div></div>
-       <div class="betrag">${o.kiste?'':o.klaeren?'<span class="tag orange">klären</span>':eur(o.betrag)}</div>${o.klaeren?'':`<button class="btn klein gruen" data-act="esZahl" data-id="${x.p.id}" data-key="${o.key}">${o.kiste?'geliefert':'✓'}</button>`}</div>`).join('')}
-       <div style="display:flex;gap:8px;padding:10px 16px;flex-wrap:wrap"><button class="btn klein zweit" data-geh="spieler" data-sub="profil" data-p="${x.p.id}">Profil</button><button class="btn klein dunkel" data-act="whatsappEiner" data-id="${x.p.id}">💬 Erinnern</button><span class="sp"></span>${zahlbar.length?`<button class="btn klein gruen" data-act="esAlles" data-id="${x.p.id}">Alles bezahlt · ${eur(rund(zahlbar.reduce((t,o)=>t+(o.betrag||0),0)))}</button>`:''}</div></div>`:''}
-    </div>`}).join('')||'<div class="leer">Alles eingesammelt 🎉</div>'}</div>
-  <p class="hinweis">Tippe auf einen Spieler, um seine Posten zu sehen. ✓ bucht sofort mit der gewählten Zahlart (heute), mit Rückgängig. Anderes Datum: im Profil buchen. Nach dem Training „Sitzung abschließen“, dann landet das Geld in der Kasse.</p>`;
+  const s=summen(),hz=heuteEingesammelt(),hl=heuteListe(),quote=hz+s.gesamt>0?hz/(hz+s.gesamt)*100:0;
+  const TYPEN=[['alle','💰','Alles',eur(s.gesamt)],['strafen','⚖️','Strafen',eur(s.strafen)],['beitraege','👥','Beiträge',eur(s.beitrag)],['geschenke','🎁','Geschenke',eur(s.geschenke)],['kisten','🍺','Kisten',s.kisten+'×']];
+  const GR=[['Strafe','⚖️','Strafen'],['Beitrag','👥','Beitrag'],['Geschenk','🎁','Geschenke'],['Kiste','🍺','Kisten']];
+  const teile=po=>GR.map(([t,e])=>{const x=po.filter(o=>o.typ===t||(t==='Kiste'&&o.kiste&&o.typ!=='Kiste'));if(!x.length)return'';if(t==='Kiste'||x.every(o=>o.kiste))return`<span class="es-t">${e} ${x.length} Kiste${x.length>1?'n':''}</span>`;const b=rund(x.filter(o=>!o.kiste).reduce((q,o)=>q+(o.betrag||0),0));return b?`<span class="es-t">${e} ${eur(b)}</span>`:''}).join('')+(po.some(o=>o.klaeren)?'<span class="es-t or">❓ klären</span>':'');
+  const u=unverbucht(),usum=rund(u.reduce((t,x)=>t+x.b,0));
+  return`<div class="es-kopf"><h1 style="margin:0">Einsammeln</h1><span class="sp"></span>${anz?`<button class="btn klein zweit" data-act="whatsappAlle">💬 Alle erinnern</button>`:''}</div>
+  <div class="karte pad es-sum">
+   <div class="es-z"><div><div class="hinweis">Noch offen</div><div class="es-gross rot">${eur(s.gesamt)}</div><div class="hinweis">${schuldnerListe().length} Spieler${s.kisten?' · '+s.kisten+'× 🍺':''}</div></div>
+    <div style="text-align:right"><div class="hinweis">Heute eingesammelt</div><div class="es-gross" style="color:var(--gruen)">${eur(hz)}</div><div class="hinweis">${hl.length} Spieler · ${dat(heute())}</div></div></div>
+   <div class="es-bar"><i style="width:${quote}%"></i></div>
+   ${hl.length?`<details class="es-heute"><summary>Wer hat heute bezahlt? (${hl.length})</summary>${hl.map(x=>`<div class="es-hz">${avatar(x.p,28)}<span>${esc(x.p.name)}</span><small>${x.za.map(z=>ZA_EMO[z]).join(' ')} · ${x.n} Posten</small><b>${eur(x.b)}</b></div>`).join('')}</details>`:''}
+  </div>
+  ${u.length?`<div class="karte pad es-sitz"><div style="font-size:26px">🏦</div><div style="flex:1;min-width:0"><b>${eur(usum)} noch nicht in der Kasse</b><div class="hinweis">${u.length} Zahlungen · ${ZAHLARTEN.map(z=>{const b=rund(u.filter(x=>x.za===z).reduce((t,x)=>t+x.b,0));return b?ZA_EMO[z]+' '+eur(b):''}).filter(Boolean).join(' · ')}</div></div><button class="btn gruen" data-act="sitzung">Sitzung abschließen</button></div>`:''}
+  <div class="es-typen">${TYPEN.map(([k,e,t,w])=>`<button class="es-typ${esFilter===k?' on':''}" data-act="esFilter" data-v="${k}"><span>${e}</span><b>${w}</b><small>${t}</small></button>`).join('')}</div>
+  <div class="es-werkz">
+   <input class="suche" style="margin:0;flex:1;min-width:160px" data-such="sp" placeholder="🔍 Spieler suchen" value="${esc(spSuche)}">
+   <div class="seg"><button class="${esSort==='betrag'?'on':''}" data-act="esSort" data-v="betrag">Betrag</button><button class="${esSort==='name'?'on':''}" data-act="esSort" data-v="name">A–Z</button></div>
+  </div>
+  <div class="es-za"><span>Zahlung kommt per</span><div class="seg">${ZAHLARTEN.map(z=>`<button class="${esZahlart===z?'on':''}" data-act="esZahlart" data-v="${z}">${ZA_EMO[z]} ${z}</button>`).join('')}</div></div>
+  <div class="karte es-liste">${l.map(x=>{const auf=offenAuf.has(x.p.id);const zahlbar=x.po.filter(o=>!o.klaeren),zsum=rund(zahlbar.reduce((t,o)=>t+(o.betrag||0),0));
+    return`<div class="es-sp${auf?' auf':''}">
+    <div class="es-zeile" data-act="esAuf" data-id="${x.p.id}">${avatar(x.p,44,true)}
+     <div class="es-m"><div class="es-n">${esc(x.p.name)}</div><div class="es-ts">${teile(x.po)}</div></div>
+     <div class="es-b">${x.sum?eur(x.sum):x.po.some(o=>o.kiste)?'🍺':'–'}<small>${x.po.length} Posten ${auf?'▲':'▼'}</small></div>
+     ${zahlbar.length&&!auf?`<button class="es-ok" data-act="esAlles" data-id="${x.p.id}" title="Alles bezahlt">✓</button>`:''}</div>
+    ${auf?`<div class="es-det">${GR.map(([t,e,n])=>{const g=x.po.filter(o=>o.typ===t);if(!g.length)return'';const gs=rund(g.reduce((q,o)=>q+(o.betrag||0),0));
+       return`<div class="es-gk">${e} ${n}<span class="sp"></span>${gs?eur(gs):''}</div>`+g.map(o=>`<div class="es-po"><div class="emo">${o.e}</div><div style="flex:1;min-width:0"><div style="font-weight:600">${esc(o.text)}</div><div class="hinweis">${o.datum?dat(o.datum):''}${o.kom?' · '+esc(o.kom):''}</div></div>
+       <div class="betrag">${o.kiste?'':o.klaeren?'<span class="tag orange">klären</span>':eur(o.betrag)}</div>${o.klaeren?'':`<button class="btn klein gruen" data-act="esZahl" data-id="${x.p.id}" data-key="${o.key}">${o.kiste?'geliefert':'✓'}</button>`}</div>`).join('')}).join('')}
+       <div class="es-akt"><button class="btn klein zweit" data-geh="spieler" data-sub="profil" data-p="${x.p.id}">Profil</button><button class="btn klein zweit" data-act="whatsappEiner" data-id="${x.p.id}">💬 Erinnern</button><span class="sp"></span>${zahlbar.length?`<button class="btn gruen" data-act="esAlles" data-id="${x.p.id}">✓ Alles bezahlt · ${eur(zsum)}</button>`:''}</div></div>`:''}
+    </div>`}).join('')||`<div class="leer" style="padding:30px">${spSuche?'Kein Spieler gefunden':'Alles eingesammelt 🎉'}</div>`}</div>
+  <p class="hinweis" style="margin-top:12px">✓ neben dem Betrag = alles bezahlt. Tippe auf einen Spieler für einzelne Posten. Gebucht wird heute mit der gewählten Zahlart, mit Rückgängig. Nach dem Training „Sitzung abschließen“, dann ist das Geld in der Kasse.</p>`;
 }
 const ZAHLARTEN=['Bar','PayPal','Überweisung'];
 const ZA_EMO={Bar:'💵',PayPal:'🅿️','Überweisung':'🏦'};
