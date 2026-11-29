@@ -1442,6 +1442,6 @@ $('#fotoIn').addEventListener('change',ev=>{
 document.getElementById('kopfLogo').src=LOGO;document.getElementById('fav').href=LOGO;document.getElementById('fav2').href=LOGO;
 thema();laden();if(D)D=normalisieren(D);if(ONLINE)sessLaden();render();if(ONLINE&&sess){onlineGestartet=true;onlineStart()}
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script>if('serviceWorker' in navigator){const hatteSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hatteSW&&!window.__neu){window.__neu=1;location.reload()}})}</script>
 </body>
 </html>
