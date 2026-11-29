@@ -297,6 +297,43 @@ body.ohneNav #sidebar{display:none!important}body.ohneNav header,body.ohneNav ma
 .rangl .rn{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rangl .rw{text-align:right;line-height:1.2}.rangl .rw b{display:block;font-size:16px}.rangl .rw small{color:var(--grau);font-size:12px}
 @media(hover:hover){.rangl .rz:hover{background:var(--bg)}}
+
+/* Auswertung v13 */
+.auskopf{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.auskopf h1{margin:0}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:800px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:var(--karte);border-radius:16px;padding:14px;box-shadow:var(--schatten);position:relative;min-width:0}
+.kpi[data-act]{cursor:pointer}
+.kpi .ki{position:absolute;top:12px;right:12px;font-size:18px;opacity:.9}
+.kpi .w{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .l{font-size:12.5px;color:var(--grau);margin-top:2px}
+.kpi .mini{height:5px;background:var(--linie);border-radius:3px;margin-top:8px;overflow:hidden}.kpi .mini i{display:block;height:100%;background:var(--gruen);border-radius:3px}
+.auszwei{display:grid;gap:0 18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.auszwei{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.auszwei>section>.karte{height:calc(100% - 52px)}
+.rangl .rn i,.vgl .rn i{display:block;height:4px;background:var(--rot);border-radius:2px;margin-top:5px;opacity:.85;min-width:4px}
+.rangl.kompakt{padding:6px 12px 8px;border-top:1px solid var(--linie);margin-top:0}
+.rangl.kompakt .rz{padding:7px 2px}.rangl.kompakt .rp{font-size:13px!important}
+.vgl{padding:4px 0}
+.vgl .vz{display:flex;align-items:center;gap:12px;padding:9px 16px;cursor:pointer;border-bottom:1px solid var(--linie)}
+.vgl .vz:last-of-type{border-bottom:0}
+.vgl .vz .e{font-size:20px;width:26px;text-align:center;flex:none}
+.vgl .rn{flex:1;min-width:0;font-weight:600;font-size:14px}
+.vgl .rw{text-align:right;line-height:1.2}.vgl .rw b{display:block}.vgl .rw small{color:var(--grau);font-size:12px}
+@media(hover:hover){.vgl .vz:hover{background:var(--bg)}}
+.vchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 10px;margin:0 -2px}
+.vchips::-webkit-scrollbar{display:none}
+.vchips .chip{white-space:nowrap;flex:none;color:var(--text)}
+.vchips .chip small{color:var(--grau);font-weight:700;margin-left:2px}
+.vchips .chip.on{background:var(--rot);border-color:var(--rot);color:#fff}.vchips .chip.on small{color:#fff;opacity:.8}
+.rjkopf{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--linie);margin-bottom:2px}
+.awgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.aw{background:var(--karte);border-radius:16px;padding:14px;box-shadow:var(--schatten);min-width:0;border-top:4px solid var(--linie)}
+.aw .e{font-size:30px;display:block;margin-bottom:6px}
+.aw .t{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--grau)}
+.aw .n{font-weight:800;font-size:15.5px;margin:3px 0 2px;line-height:1.25}
+.aw .u{font-size:12.5px;color:var(--grau)}
+.aw.gelb{border-top-color:#e8a400}.aw.blau{border-top-color:#3b82f6}.aw.lila{border-top-color:#8b5cf6}.aw.orange{border-top-color:#d9670b}.aw.gruen{border-top-color:var(--gruen)}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex,nofollow">
 </head>
@@ -313,7 +350,7 @@ const LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAA
 const KEY='mannschaftskasse.v1';
 const SAMMLUNGEN=['spieler','katalog','strafen','beitraege','aktionen','geschenkZahlungen','kasse','umbuchungen'];
 let D=null,tab='start',sub=null,param=null,markiert=new Set(),undo=null;
-let ausV=null,esZahlart='Bar',spFilter='offen',spSuche='',strFilter={spieler:'',status:'offen',suche:''},kasseSicht='buchungen',esFilter='alle',esSort='betrag',offenAuf=new Set();
+let ausV=null,ausZeit='saison',ausAlle=false,esZahlart='Bar',spFilter='offen',spSuche='',strFilter={spieler:'',status:'offen',suche:''},kasseSicht='buchungen',esFilter='alle',esSort='betrag',offenAuf=new Set();
 let E=null; // Erfassen-Zustand
 
 /* ===== Hilfen ===== */
@@ -1058,47 +1095,74 @@ function kasseForm(k,typ){const neu=!k;k=k||{datum:heute(),typ:typ||'Einnahme',k
 
 /* ===== Auswertung ===== */
 function auswertungSeite(){
-  const su=suenderListe();const s=summen();
-  const kv=D.katalog.map(k=>{const l=D.strafen.filter(x=>x.vergehen===k.id);return{k,n:l.length,sum:l.reduce((t,x)=>t+(strafeBetrag(x)??0),0)}}).filter(x=>x.n).sort((a,b)=>b.n-a.n||b.sum-a.sum);
-  const mon={};D.strafen.forEach(x=>{const m=(x.datum||'').slice(0,7);const c=mon[m]??={n:0,sum:0};c.n++;c.sum+=strafeBetrag(x)??0});
+  // Zeitraum-Filter: alle Kennzahlen dieser Seite beziehen sich auf die gewählten Strafen
+  const h=heute(),grenze=ausZeit==='30'?(()=>{const d=new Date();d.setDate(d.getDate()-29);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)})():ausZeit==='monat'?h.slice(0,8)+'01':'';
+  const L=D.strafen.filter(x=>!grenze||(x.datum||'')>=grenze);
+  const zeitTxt=ausZeit==='30'?'in den letzten 30 Tagen':ausZeit==='monat'?'im '+MONATE[+h.slice(5,7)-1]:'in dieser Saison';
+  const proSp={};L.forEach(x=>{const e=proSp[x.spieler]??={sum:0,n:0,bez:0};const bt=strafeBetrag(x)??0;e.sum+=bt;e.n++;if(x.bezahlt)e.bez+=bt});
+  const su=Object.entries(proSp).map(([id,e])=>({p:byId('spieler',id),...e})).filter(x=>x.p).sort((a,b)=>b.sum-a.sum||b.n-a.n);
+  const ges=rund(L.reduce((t,x)=>t+(strafeBetrag(x)??0),0)),bez=rund(L.reduce((t,x)=>t+(x.bezahlt?(strafeBetrag(x)??0):0),0));
+  const akt=aktivSpieler(),quote=ges?Math.round(bez/ges*100):0;
+  const kv=D.katalog.map(k=>{const l=L.filter(x=>x.vergehen===k.id);return{k,n:l.length,sum:l.reduce((t,x)=>t+(strafeBetrag(x)??0),0)}}).filter(x=>x.n).sort((a,b)=>b.n-a.n||b.sum-a.sum);
+  const zeitSeg=`<div class="seg">${[['saison','Saison'],['monat','Monat'],['30','30 Tage']].map(([k,t])=>`<button class="${ausZeit===k?'on':''}" data-act="ausZeit" data-v="${k}">${t}</button>`).join('')}</div>`;
+  if(!L.length)return`${navKopf()}<div class="auskopf"><h1>Auswertung</h1>${zeitSeg}</div><div class="karte pad leer" style="text-align:center">😇 Keine Strafen ${zeitTxt}.</div>`;
+  // Monate + Wochentage
+  const mon={};L.forEach(x=>{const m=(x.datum||'').slice(0,7);if(!m)return;const c=mon[m]??={n:0,sum:0};c.n++;c.sum+=strafeBetrag(x)??0});
   const ms=Object.keys(mon).sort();
-  // Auszeichnungen (nur Spaß, aus vorhandenen Daten)
-  const akt=aktivSpieler();
-  const weisse=akt.filter(p=>!D.strafen.some(x=>x.spieler===p.id));
-  const spaet={};D.strafen.forEach(x=>{const k=byId('katalog',x.vergehen);if(k&&k.typ==='Pro Einheit'&&/spät/i.test(k.name))spaet[x.spieler]=(spaet[x.spieler]||0)+(num(x.anzahl)||0)});
-  const spaetTop=Object.entries(spaet).sort((a,b)=>b[1]-a[1])[0];
-  const eck={};D.strafen.forEach(x=>{if(/eckchen/i.test(katName(x.vergehen)))eck[x.spieler]=(eck[x.spieler]||0)+1});const eckTop=Object.entries(eck).sort((a,b)=>b[1]-a[1])[0];
-  const meck={};D.strafen.forEach(x=>{if(/meckern/i.test(katName(x.vergehen)))meck[x.spieler]=(meck[x.spieler]||0)+1});const meckTop=Object.entries(meck).sort((a,b)=>b[1]-a[1])[0];
-  const kis={};D.strafen.forEach(x=>{const k=strafeKisten(x);if(k)kis[x.spieler]=(kis[x.spieler]||0)+k});const kisTop=Object.entries(kis).sort((a,b)=>b[1]-a[1])[0];
-  const awards=[
-    spaetTop&&['⏰','Uhr-Verweigerer',spName(spaetTop[0]),spaetTop[1]+' Minuten zu spät'],
-    eckTop&&['🕳️','Eckchen-Opfer',spName(eckTop[0]),eckTop[1]+'× im Eckchen erwischt'],
-    meckTop&&['🗣️','Meckerkönig',spName(meckTop[0]),meckTop[1]+'× gemeckert'],
-    kisTop&&['🍺','Bierlieferant',spName(kisTop[0]),kisTop[1]+' Kiste'+(kisTop[1]>1?'n':'')],
-    su[0]&&['👑','Strafen-König der Saison',su[0].p.name,eur(su[0].sum)+' in '+su[0].n+' Strafen'],
-    weisse.length&&['😇','Weiße Weste',weisse.map(p=>p.name.split(' ')[0]).join(', '),'noch keine einzige Strafe']].filter(Boolean);
-  return`${navKopf()}<h1>Auswertung</h1>
-  <div class="statgitter"><div class="kachel" style="cursor:pointer" data-act="strafenStatus" data-v=""><div class="w">${D.strafen.length}</div><div class="l">Strafen ›</div></div><div class="kachel" style="cursor:pointer" data-geh="mehr" data-sub="katalog"><div class="w">${eur0(s.strafenGes)}</div><div class="l">Strafen-Summe · Katalog ›</div></div><div class="kachel" style="cursor:pointer" data-act="strafenStatus" data-v="offen"><div class="w">${s.strafenGes?Math.round(s.strafenBez/s.strafenGes*100):0} %</div><div class="l">davon bezahlt · offene ›</div></div><div class="kachel"><div class="w">${eur(akt.length?s.strafenGes/akt.length:0)}</div><div class="l">Ø je aktivem Spieler</div></div></div>
-  <h2>🏆 Hall of Shame – Saison</h2><div class="karte">${su.length?podium(su.slice(0,3)):'<div class="leer">Noch keine Strafen</div>'}</div>
-  ${rangJeStrafe(kv)}
-  <h2>🏅 Auszeichnungen</h2><div class="karte">${awards.map(([e,t,n,u])=>`<div class="award"><span class="e">${e}</span><div style="flex:1;min-width:0"><div style="font-weight:800">${t}</div><div>${esc(n)}</div><div class="hinweis">${esc(u)}</div></div></div>`).join('')}</div>
-  <div class="zweispalt"><div><h2>Strafen-Tabelle (Top 10)</h2><div class="karte">${hBalken(su.slice(0,10).map((x,i)=>({lb:(i+1)+'. '+esc(x.p.name),v:x.sum,txt:eur0(x.sum),act:`data-geh="spieler" data-sub="profil" data-p="${x.p.id}" style="cursor:pointer"`})))}</div></div>
-  <div><h2>Häufigste Vergehen</h2><div class="karte">${hBalken(kv.map(x=>({lb:katEmoji(x.k)+' '+esc(x.k.name),v:x.n,txt:x.n+'×',act:`data-geh="mehr" data-sub="vergehen" data-p="${x.k.id}" style="cursor:pointer"`})))+'<div class="hinweis" style="padding:0 16px 12px">Antippen für Details ›</div>'}</div>
-  <h2>Strafen je Monat</h2><div class="karte">${saeulen(ms.map(m=>({lb:monKurz(m),v:mon[m].sum,txt:eur0(mon[m].sum)})))}</div></div></div>`;
+  const tage=[0,0,0,0,0,0,0];L.forEach(x=>{if(x.datum)tage[new Date(x.datum+'T12:00').getDay()]++});
+  const wt=[1,2,3,4,5,6,0];
+  // Auszeichnungen (nur Spaß, aus den gewählten Strafen)
+  const top=f=>{const m={};L.forEach(x=>{const v=f(x);if(v)m[x.spieler]=(m[x.spieler]||0)+v});return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]};
+  const spaetTop=top(x=>{const k=byId('katalog',x.vergehen);return k&&k.typ==='Pro Einheit'&&/spät/i.test(k.name)?(num(x.anzahl)||0):0});
+  const eckTop=top(x=>/eckchen/i.test(katName(x.vergehen))?1:0),meckTop=top(x=>/meckern/i.test(katName(x.vergehen))?1:0),kisTop=top(x=>strafeKisten(x));
+  const trikotTop=top(x=>/trikot/i.test(katName(x.vergehen))?1:0);
+  const zahlerTop=su.filter(x=>x.n>=3).sort((a,b)=>b.bez/b.sum-a.bez/a.sum||b.sum-a.sum)[0];
+  const weisse=akt.filter(p=>!proSp[p.id]);
+  const aw=[
+    su[0]&&['👑','Strafen-König',su[0].p.name,eur(su[0].sum)+' in '+su[0].n+' Strafen','gelb'],
+    spaetTop&&['⏰','Uhr-Verweigerer',spName(spaetTop[0]),spaetTop[1]+' Minuten zu spät','blau'],
+    eckTop&&['🕳️','Eckchen-Opfer',spName(eckTop[0]),eckTop[1]+'× im Eckchen erwischt','lila'],
+    meckTop&&['🗣️','Meckerkönig',spName(meckTop[0]),meckTop[1]+'× gemeckert','orange'],
+    trikotTop&&['🍺','Trikot-Trinker',spName(trikotTop[0]),trikotTop[1]+'× Bier im Trikot','orange'],
+    kisTop&&['📦','Bierlieferant',spName(kisTop[0]),kisTop[1]+' Kiste'+(kisTop[1]>1?'n':''),'gruen'],
+    zahlerTop&&zahlerTop.bez>=zahlerTop.sum&&['💸','Vorbildlicher Zahler',zahlerTop.p.name,'alles bezahlt ('+eur(zahlerTop.sum)+')','gruen'],
+    weisse.length&&['😇','Weiße Weste',weisse.map(p=>p.name.split(' ')[0]).join(', '),'keine Strafe '+zeitTxt,'blau']].filter(Boolean);
+  const rest=su.slice(3,10),maxSum=su[0]?.sum||1;
+  return`${navKopf()}<div class="auskopf"><h1>Auswertung</h1>${zeitSeg}</div>
+  <div class="kpis">
+   <div class="kpi" data-act="strafenStatus" data-v=""><span class="ki">⚖️</span><div class="w">${L.length}</div><div class="l">Strafen ${zeitTxt}</div></div>
+   <div class="kpi"><span class="ki">💶</span><div class="w">${eur0(ges)}</div><div class="l">Strafen-Summe</div></div>
+   <div class="kpi" data-act="strafenStatus" data-v="offen"><span class="ki">✅</span><div class="w">${quote} %</div><div class="l">bezahlt · ${eur0(rund(ges-bez))} offen ›</div><div class="mini"><i style="width:${quote}%"></i></div></div>
+   <div class="kpi"><span class="ki">👥</span><div class="w">${eur(akt.length?rund(ges/akt.length):0)}</div><div class="l">Ø je aktivem Spieler · ${su.length} betroffen</div></div>
+  </div>
+  <div class="auszwei">
+   <section><h2>🏆 Hall of Shame</h2><div class="karte">${podium(su.slice(0,3))}
+    ${rest.length?`<div class="rangl kompakt">${rest.map((x,i)=>`<div class="rz" data-geh="spieler" data-sub="profil" data-p="${x.p.id}"><span class="rp">${i+4}.</span>${avatar(x.p,30)}<span class="rn">${esc(x.p.name)}<i style="width:${x.sum/maxSum*100}%"></i></span><span class="rw"><b>${eur(x.sum)}</b><small>${x.n}×</small></span></div>`).join('')}</div>`:''}</div></section>
+   <section><h2>📋 Häufigste Vergehen</h2><div class="karte vgl">${kv.slice(0,8).map(x=>`<div class="vz" data-act="ausVw" data-id="${x.k.id}"><span class="e">${katEmoji(x.k)}</span><span class="rn">${esc(x.k.name)}<i style="width:${x.n/kv[0].n*100}%"></i></span><span class="rw"><b>${x.n}×</b><small>${eur(x.sum)}</small></span></div>`).join('')}
+    ${kv.length>8?`<button class="link" style="margin:8px 16px 12px" data-geh="mehr" data-sub="katalog">Alle ${kv.length} Vergehen im Katalog ›</button>`:''}</div></section>
+  </div>
+  ${rangJeStrafe(kv,L)}
+  <h2>🏅 Auszeichnungen</h2>
+  <div class="awgrid">${aw.map(([e,t,n,u,f])=>`<div class="aw ${f}"><span class="e">${e}</span><div class="t">${t}</div><div class="n">${esc(n)}</div><div class="u">${esc(u)}</div></div>`).join('')}</div>
+  <div class="auszwei">
+   <section><h2>📅 Strafen je Monat</h2><div class="karte">${saeulen(ms.map(m=>({lb:monKurz(m),v:mon[m].sum,txt:eur0(mon[m].sum)})))}</div></section>
+   <section><h2>🗓️ An welchen Tagen?</h2><div class="karte">${saeulen(wt.map(i=>({lb:TAGE[i],v:tage[i],txt:tage[i]?tage[i]+'×':''})))}</div></section>
+  </div>`;
 }
-
-function rangJeStrafe(kv){
+function rangJeStrafe(kv,L){
   if(!kv.length)return'';
   if(!ausV||!kv.some(x=>x.k.id===ausV))ausV=(kv.find(x=>/tunnel|beini/i.test(x.k.name))||kv[0]).k.id;
   const k=byId('katalog',ausV),pe=k.typ==='Pro Einheit',einheit=/spät/i.test(k.name)?'Min.':'Einh.';
-  const wer={};D.strafen.filter(x=>x.vergehen===k.id).forEach(x=>{const e=wer[x.spieler]??={n:0,sum:0,e:0};e.n++;e.sum+=strafeBetrag(x)??0;e.e+=num(x.anzahl)||0});
+  const wer={};L.filter(x=>x.vergehen===k.id).forEach(x=>{const e=wer[x.spieler]??={n:0,sum:0,e:0};e.n++;e.sum+=strafeBetrag(x)??0;e.e+=num(x.anzahl)||0});
   const l=Object.entries(wer).map(([id,e])=>({p:byId('spieler',id),...e})).filter(x=>x.p).sort((a,b)=>pe?(b.e-a.e||b.n-a.n):(b.n-a.n||b.sum-a.sum));
+  const wert=x=>pe?x.e:x.n,max=l.length?wert(l[0]):1,zeig=ausAlle?l:l.slice(0,5);
   const med=['🥇','🥈','🥉'];
-  return`<h2>🎯 Rangliste je Strafe</h2>
+  return`<h2 id="rangJe">🎯 Rangliste je Strafe</h2>
+  <div class="vchips">${kv.map(x=>`<button class="chip ${x.k.id===ausV?'on':''}" data-act="ausVw" data-id="${x.k.id}">${katEmoji(x.k)} ${esc(x.k.name)} <small>${x.n}</small></button>`).join('')}</div>
   <div class="karte pad">
-   <select data-ausv style="width:100%;margin-bottom:12px">${kv.map(x=>`<option value="${x.k.id}" ${x.k.id===ausV?'selected':''}>${katEmoji(x.k)} ${esc(x.k.name)} (${x.n}×)</option>`).join('')}</select>
-   <div class="rangl">${l.map((x,i)=>`<div class="rz" data-geh="spieler" data-sub="profil" data-p="${x.p.id}"><span class="rp">${med[i]||(i+1)+'.'}</span>${avatar(x.p,34)}<span class="rn">${esc(x.p.name)}</span><span class="rw"><b>${pe?x.e+' '+einheit:x.n+'×'}</b><small>${pe?x.n+'× · ':''}${eur(x.sum)}</small></span></div>`).join('')}</div>
-   <button class="link" style="margin-top:10px" data-geh="mehr" data-sub="vergehen" data-p="${k.id}">Alle Details zu „${esc(k.name)}“ ›</button>
+   <div class="rjkopf"><span style="font-size:30px">${katEmoji(k)}</span><div style="flex:1;min-width:0"><b>${esc(k.name)}</b><div class="hinweis">${l.length} Spieler · ${l.reduce((t,x)=>t+x.n,0)}× ${pe?'· '+l.reduce((t,x)=>t+x.e,0)+' '+einheit:''}</div></div><button class="link" data-geh="mehr" data-sub="vergehen" data-p="${k.id}">Details ›</button></div>
+   <div class="rangl">${zeig.map((x,i)=>`<div class="rz" data-geh="spieler" data-sub="profil" data-p="${x.p.id}"><span class="rp">${med[i]||(i+1)+'.'}</span>${avatar(x.p,34)}<span class="rn">${esc(x.p.name)}<i style="width:${wert(x)/max*100}%"></i></span><span class="rw"><b>${pe?x.e+' '+einheit:x.n+'×'}</b><small>${pe?x.n+'× · ':''}${eur(x.sum)}</small></span></div>`).join('')}</div>
+   ${l.length>5?`<button class="btn zweit voll klein" style="margin-top:10px" data-act="ausAlle">${ausAlle?'Weniger anzeigen':'Alle '+l.length+' Spieler anzeigen'}</button>`:''}
   </div>`;
 }
 /* ===== Statistik je Vergehen ===== */
@@ -1301,6 +1365,9 @@ document.addEventListener('click',ev=>{
     case'archivVerlassen':archivVerlassen();break;
     case'archivDatei':{const a=D.archiv.find(x=>x.id===id);herunterladen('kasse_saison_'+String(a.saison).replace(/\W+/g,'-')+'.json',JSON.stringify(a.daten),'application/json');break}
     case'esSort':esSort=t.dataset.v;render();break;
+    case'ausZeit':ausZeit=t.dataset.v;render();break;
+    case'ausAlle':ausAlle=!ausAlle;render();break;
+    case'ausVw':{const y=scrollY;ausV=id;ausAlle=false;render();scrollTo(0,y);if(!ev.target.closest('.vchips'))$('#rangJe')?.scrollIntoView({behavior:'smooth',block:'start'});else{const c=$('.vchips .chip.on');c&&c.scrollIntoView({inline:'center',block:'nearest'})}break}
     case'esAuf':offenAuf.has(id)?offenAuf.delete(id):offenAuf.add(id);render();break;
     case'esZahl':{const p=byId('spieler',id),o=offenePosten(p).filter(x=>x.key===t.dataset.key);merkeUndo();zahlePosten(p,o,heute(),esZahlart);const w=spielerWerte(p);if(!w.hatOffen)offenAuf.delete(id);toast(w.hatOffen?(o[0].kiste?'Kiste geliefert':eur(o[0].betrag)+' von '+vorname(id)+' gebucht'):vorname(id)+' ist schuldenfrei 🎉',true);render();break}
     case'esAlles':{const p=byId('spieler',id),typ=ES_TYP[esFilter],o=offenePosten(p).filter(x=>!x.klaeren&&(!typ||x.typ===typ));merkeUndo();zahlePosten(p,o,heute(),esZahlart);offenAuf.delete(id);toast(eur(rund(o.reduce((t,x)=>t+(x.betrag||0),0)))+' von '+vorname(id)+' gebucht',true);render();break}
