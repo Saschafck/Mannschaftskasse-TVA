@@ -290,6 +290,13 @@ h1{display:flex;align-items:center;gap:10px}
 @media(min-width:700px){.erf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.erf-sum{grid-column:1/-1}}
 @media(min-width:1000px){main>.erf{max-width:1180px}.erf{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) 300px}.erf-sum{grid-column:auto;margin-top:46px;position:sticky;top:20px;align-self:start}}
 body.ohneNav #sidebar{display:none!important}body.ohneNav header,body.ohneNav main{margin-left:0!important}body.ohneNav main>*{margin-left:auto;margin-right:auto}.start h1{text-align:center}
+.rangl .rz{display:flex;align-items:center;gap:12px;padding:9px 4px;border-bottom:1px solid var(--linie);cursor:pointer}
+.rangl .rz:last-child{border-bottom:0}
+.rangl .rp{width:30px;text-align:center;font-weight:800;color:var(--grau);font-size:15px;flex:none}
+.rangl .rz:nth-child(-n+3) .rp{font-size:22px}
+.rangl .rn{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rangl .rw{text-align:right;line-height:1.2}.rangl .rw b{display:block;font-size:16px}.rangl .rw small{color:var(--grau);font-size:12px}
+@media(hover:hover){.rangl .rz:hover{background:var(--bg)}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex,nofollow">
 </head>
@@ -306,7 +313,7 @@ const LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAA
 const KEY='mannschaftskasse.v1';
 const SAMMLUNGEN=['spieler','katalog','strafen','beitraege','aktionen','geschenkZahlungen','kasse','umbuchungen'];
 let D=null,tab='start',sub=null,param=null,markiert=new Set(),undo=null;
-let esZahlart='Bar',spFilter='offen',spSuche='',strFilter={spieler:'',status:'offen',suche:''},kasseSicht='buchungen',esFilter='alle',esSort='betrag',offenAuf=new Set();
+let ausV=null,esZahlart='Bar',spFilter='offen',spSuche='',strFilter={spieler:'',status:'offen',suche:''},kasseSicht='buchungen',esFilter='alle',esSort='betrag',offenAuf=new Set();
 let E=null; // Erfassen-Zustand
 
 /* ===== Hilfen ===== */
@@ -1073,12 +1080,27 @@ function auswertungSeite(){
   return`${navKopf()}<h1>Auswertung</h1>
   <div class="statgitter"><div class="kachel" style="cursor:pointer" data-act="strafenStatus" data-v=""><div class="w">${D.strafen.length}</div><div class="l">Strafen ›</div></div><div class="kachel" style="cursor:pointer" data-geh="mehr" data-sub="katalog"><div class="w">${eur0(s.strafenGes)}</div><div class="l">Strafen-Summe · Katalog ›</div></div><div class="kachel" style="cursor:pointer" data-act="strafenStatus" data-v="offen"><div class="w">${s.strafenGes?Math.round(s.strafenBez/s.strafenGes*100):0} %</div><div class="l">davon bezahlt · offene ›</div></div><div class="kachel"><div class="w">${eur(akt.length?s.strafenGes/akt.length:0)}</div><div class="l">Ø je aktivem Spieler</div></div></div>
   <h2>🏆 Hall of Shame – Saison</h2><div class="karte">${su.length?podium(su.slice(0,3)):'<div class="leer">Noch keine Strafen</div>'}</div>
+  ${rangJeStrafe(kv)}
   <h2>🏅 Auszeichnungen</h2><div class="karte">${awards.map(([e,t,n,u])=>`<div class="award"><span class="e">${e}</span><div style="flex:1;min-width:0"><div style="font-weight:800">${t}</div><div>${esc(n)}</div><div class="hinweis">${esc(u)}</div></div></div>`).join('')}</div>
   <div class="zweispalt"><div><h2>Strafen-Tabelle (Top 10)</h2><div class="karte">${hBalken(su.slice(0,10).map((x,i)=>({lb:(i+1)+'. '+esc(x.p.name),v:x.sum,txt:eur0(x.sum),act:`data-geh="spieler" data-sub="profil" data-p="${x.p.id}" style="cursor:pointer"`})))}</div></div>
   <div><h2>Häufigste Vergehen</h2><div class="karte">${hBalken(kv.map(x=>({lb:katEmoji(x.k)+' '+esc(x.k.name),v:x.n,txt:x.n+'×',act:`data-geh="mehr" data-sub="vergehen" data-p="${x.k.id}" style="cursor:pointer"`})))+'<div class="hinweis" style="padding:0 16px 12px">Antippen für Details ›</div>'}</div>
   <h2>Strafen je Monat</h2><div class="karte">${saeulen(ms.map(m=>({lb:monKurz(m),v:mon[m].sum,txt:eur0(mon[m].sum)})))}</div></div></div>`;
 }
 
+function rangJeStrafe(kv){
+  if(!kv.length)return'';
+  if(!ausV||!kv.some(x=>x.k.id===ausV))ausV=(kv.find(x=>/tunnel|beini/i.test(x.k.name))||kv[0]).k.id;
+  const k=byId('katalog',ausV),pe=k.typ==='Pro Einheit',einheit=/spät/i.test(k.name)?'Min.':'Einh.';
+  const wer={};D.strafen.filter(x=>x.vergehen===k.id).forEach(x=>{const e=wer[x.spieler]??={n:0,sum:0,e:0};e.n++;e.sum+=strafeBetrag(x)??0;e.e+=num(x.anzahl)||0});
+  const l=Object.entries(wer).map(([id,e])=>({p:byId('spieler',id),...e})).filter(x=>x.p).sort((a,b)=>pe?(b.e-a.e||b.n-a.n):(b.n-a.n||b.sum-a.sum));
+  const med=['🥇','🥈','🥉'];
+  return`<h2>🎯 Rangliste je Strafe</h2>
+  <div class="karte pad">
+   <select data-ausv style="width:100%;margin-bottom:12px">${kv.map(x=>`<option value="${x.k.id}" ${x.k.id===ausV?'selected':''}>${katEmoji(x.k)} ${esc(x.k.name)} (${x.n}×)</option>`).join('')}</select>
+   <div class="rangl">${l.map((x,i)=>`<div class="rz" data-geh="spieler" data-sub="profil" data-p="${x.p.id}"><span class="rp">${med[i]||(i+1)+'.'}</span>${avatar(x.p,34)}<span class="rn">${esc(x.p.name)}</span><span class="rw"><b>${pe?x.e+' '+einheit:x.n+'×'}</b><small>${pe?x.n+'× · ':''}${eur(x.sum)}</small></span></div>`).join('')}</div>
+   <button class="link" style="margin-top:10px" data-geh="mehr" data-sub="vergehen" data-p="${k.id}">Alle Details zu „${esc(k.name)}“ ›</button>
+  </div>`;
+}
 /* ===== Statistik je Vergehen ===== */
 const TAGE=['So','Mo','Di','Mi','Do','Fr','Sa'];
 function vergehenSeite(){
@@ -1243,6 +1265,7 @@ document.addEventListener('input',ev=>{
   if(t.dataset.e){E[t.dataset.e]=t.value;if(t.dataset.e==='manuell'){const pos=t.selectionStart;render();const n=$('[data-e=manuell]');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}return}
   if(t.dataset.such){if(t.dataset.such==='sp')spSuche=t.value;else if(t.dataset.such==='esp')E.suchS=t.value;else if(t.dataset.such==='vg')E.suchV=t.value;else strFilter.suche=t.value;const pos=t.selectionStart;render();const n=$(`[data-such=${t.dataset.such}]`);n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}return}
   if(t.dataset.strf){strFilter[t.dataset.strf]=t.value;render()}
+  if(t.dataset.ausv!=null){ausV=t.value;render()}
 });
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('[data-f],[data-chk],[data-geh],[data-act]');if(!t)return;
